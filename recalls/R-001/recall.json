@@ -36,10 +36,14 @@
   },
   "work": {
     "portal": {
-      "state": "started",
+      "state": "verified",
       "attempts": 1,
       "branch": "recall/R-001-portal-1",
-      "base": "e45c96bab95c3b64ddaf4632aec45e8d178c132f"
+      "base": "e45c96bab95c3b64ddaf4632aec45e8d178c132f",
+      "execution": {
+        "id": "aeb5c25afdbb8ddc4",
+        "runtime": "claude-agent"
+      }
     }
   },
   "exceptions": {}
