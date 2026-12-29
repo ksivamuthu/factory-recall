@@ -1,0 +1,26 @@
+{
+  "sequence": 2,
+  "service": "mobile",
+  "execution": {
+    "id": "fixture-2",
+    "runtime": "fixture"
+  },
+  "specification": {
+    "path": "openspec/specs/policy-documents/spec.md",
+    "revision": "0471193ed86b1ccbfbab946063cf159667920f52"
+  },
+  "skills_revision": "0471193ed86b1ccbfbab946063cf159667920f52",
+  "source_revision": "0471193ed86b1ccbfbab946063cf159667920f52",
+  "verification": {
+    "suites": [
+      "original",
+      "authorization"
+    ],
+    "result": "passed",
+    "summary": "4 passed"
+  },
+  "artifact": {
+    "tag": "recall-demo/mobile:0471193",
+    "image_id": "sha256:96275266b85633305f214d9bc2f023c98e9af64f3283825946bc4332dbe354c4"
+  }
+}

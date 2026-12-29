@@ -1,0 +1,26 @@
+{
+  "sequence": 1,
+  "service": "portal",
+  "execution": {
+    "id": "fixture-1",
+    "runtime": "fixture"
+  },
+  "specification": {
+    "path": "openspec/specs/policy-documents/spec.md",
+    "revision": "0471193ed86b1ccbfbab946063cf159667920f52"
+  },
+  "skills_revision": "0471193ed86b1ccbfbab946063cf159667920f52",
+  "source_revision": "0471193ed86b1ccbfbab946063cf159667920f52",
+  "verification": {
+    "suites": [
+      "original",
+      "authorization"
+    ],
+    "result": "passed",
+    "summary": "4 passed"
+  },
+  "artifact": {
+    "tag": "recall-demo/portal:0471193",
+    "image_id": "sha256:db2e79315b84db907842bd1dc1c74a06bd102c4e4f325bd0cfd941b038e8c3c4"
+  }
+}

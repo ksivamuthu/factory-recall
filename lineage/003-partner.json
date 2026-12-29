@@ -1,0 +1,26 @@
+{
+  "sequence": 3,
+  "service": "partner",
+  "execution": {
+    "id": "fixture-3",
+    "runtime": "fixture"
+  },
+  "specification": {
+    "path": "openspec/specs/policy-documents/spec.md",
+    "revision": "0471193ed86b1ccbfbab946063cf159667920f52"
+  },
+  "skills_revision": "0471193ed86b1ccbfbab946063cf159667920f52",
+  "source_revision": "0471193ed86b1ccbfbab946063cf159667920f52",
+  "verification": {
+    "suites": [
+      "original",
+      "authorization"
+    ],
+    "result": "passed",
+    "summary": "4 passed"
+  },
+  "artifact": {
+    "tag": "recall-demo/partner:0471193",
+    "image_id": "sha256:787a4293fb84af6fc293f0ad72bea6645e044d8d258b19e23587ae124d42be63"
+  }
+}
