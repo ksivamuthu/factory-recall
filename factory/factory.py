@@ -161,7 +161,7 @@ def start(a):
     gate(argparse.Namespace(spec_revision=r["corrected_spec_revision"]))
     n = (w or {}).get("attempts", 0) + 1
     branch, tree = f"recall/{a.id}-{s}-{n}", os.path.abspath(f"../recall-worktrees/{s}-{n}")
-    r["work"][s] = {"state": "started", "attempts": n, "branch": branch, "base": sh("git", "rev-parse", "HEAD")}
+    r["work"][s] = {"state": "started", "attempts": n, "branch": branch}
     save(recall_path(a.id), r)
     sh("git", "add", "recalls"); sh("git", "commit", "-qm", f"{a.id}: start {s} correction")
     sh("git", "worktree", "add", "-q", "-b", branch, tree)
@@ -171,7 +171,7 @@ def start(a):
 def verify(a):
     """Independent check. Uses the acceptance tests from main, never the branch's copy."""
     r = load(recall_path(a.id)); w = r["work"][a.service]; s = a.service
-    changed = sh("git", "diff", "--name-only", f"{w['base']}...{w['branch']}").splitlines()
+    changed = sh("git", "diff", "--name-only", f"main...{w['branch']}").splitlines()
     outside = [f for f in changed if not f.startswith((f"services/{s}/", f"recalls/{a.id}/{s}/"))]
     print(f"SCOPE     {'ok' if changed and not outside else 'FAILED'}: {', '.join(outside or changed) or 'no changes'}")
     ok = bool(changed) and not outside
