@@ -1,0 +1,12 @@
+ALLOWED   spec 0471193
+TESTS     portal: 4 passed
+BUILT     recall-demo/portal:0471193  db2e79315b84
+DEPLOYED  portal  db2e79315b84
+ALLOWED   spec 0471193
+TESTS     mobile: 4 passed
+BUILT     recall-demo/mobile:0471193  96275266b856
+DEPLOYED  mobile  96275266b856
+ALLOWED   spec 0471193
+TESTS     partner: 4 passed
+BUILT     recall-demo/partner:0471193  787a4293fb84
+DEPLOYED  partner  787a4293fb84

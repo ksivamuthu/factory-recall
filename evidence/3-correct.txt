@@ -1,0 +1,13 @@
+ALLOWED   spec e45c96b
+STARTED   portal on recall/R-001-portal-1
+WORKTREE  /home/claude/recall-worktrees/portal-1
+REFUSED   portal already has corrective work on recall/R-001-portal-1
+SCOPE     ok: recalls/R-001/portal/plan.md, services/portal/app.py
+TESTS     8 passed
+RESULT    verified
+ALLOWED   spec e45c96b
+STARTED   mobile on recall/R-001-mobile-1
+WORKTREE  /home/claude/recall-worktrees/mobile-1
+SCOPE     ok: recalls/R-001/mobile/plan.md, services/mobile/app.py
+TESTS     8 passed
+RESULT    verified

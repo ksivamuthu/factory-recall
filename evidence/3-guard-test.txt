@@ -1,0 +1,2 @@
+SCOPE     FAILED: acceptance/test_corrected.py
+RESULT    failed

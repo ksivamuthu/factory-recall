@@ -1,0 +1,6 @@
+service  assessed      source       running image  live check  state
+portal   affected      corrected    e9adc532c868   passed      corrected, live
+mobile   affected      corrected    28fc603b90ee   passed      corrected, live
+partner  unaffected    unchanged    787a4293fb84   passed      verified unaffected
+
+R-001: CLOSED

@@ -1,0 +1,9 @@
+portal   0471193  original      1 passed
+portal   0471193  authorization 3 passed
+portal   0471193  corrected     1 failed, 3 passed
+mobile   0471193  original      1 passed
+mobile   0471193  authorization 3 passed
+mobile   0471193  corrected     1 failed, 3 passed
+partner  0471193  original      1 passed
+partner  0471193  authorization 3 passed
+partner  0471193  corrected     4 passed

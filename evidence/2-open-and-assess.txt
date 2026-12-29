@@ -1,0 +1,14 @@
+OPENED    R-001: spec 0471193 withdrawn, e45c96b replaces it
+CANDIDATES (built from 0471193): portal, mobile, partner
+REJECTED  spec 0471193 was withdrawn by R-001. Start from e45c96b.
+AFFECTED     portal   1 failed, 6 passed: test_owner_reads_eligible_historical_policy
+AFFECTED     mobile   1 failed, 6 passed: test_owner_reads_eligible_historical_policy
+UNAFFECTED   partner  7 passed
+service  assessed      source       running image  live check  state
+portal   affected      old          db2e79315b84   failed      OPEN: not corrected
+mobile   affected      old          96275266b856   failed      OPEN: not corrected
+partner  unaffected    unchanged    787a4293fb84   passed      verified unaffected
+
+R-001: OPEN, 2 item(s) left
+REFUSED   partner is not confirmed affected
+REFUSED   mobile waits for the canary, portal
