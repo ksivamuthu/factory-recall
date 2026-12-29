@@ -1,0 +1,20 @@
+Local simulation of .github/acceptance.sh. GitHub Actions itself has not run.
+
+Pull request that corrects only the portal, judged with the approved tests from its base:
+--- acceptance (portal)
+............                                                             [100%]
+12 passed
+exit 0
+--- acceptance (mobile)
+4 failed, 8 passed
+::warning::mobile fails the approved tests on the base branch. This change does not touch it, so it does not block.
+exit 0
+--- acceptance (partner)
+............                                                             [100%]
+12 passed
+exit 0
+Pull request that breaks the portal's access check:
+--- acceptance (portal)
+FAILED acceptance/test_corrected.py::test_other_users_historical_policy_is_refused
+3 failed, 9 passed
+exit 1

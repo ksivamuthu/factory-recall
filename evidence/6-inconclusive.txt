@@ -1,0 +1,7 @@
+assess, pointed at five endpoints that misbehave in different ways (run separately from the original recall)
+
+nothing listening       inconclusive  7 errors; 7 got no usable answer
+drops connections       inconclusive  7 failed; 7 got no usable answer
+HTTP 500                inconclusive  7 failed; 7 got no usable answer
+HTML instead of JSON    inconclusive  7 failed; 7 got no usable answer
+answers, but wrongly    affected      5 failed, 2 passed
