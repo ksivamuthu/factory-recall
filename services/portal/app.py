@@ -1,9 +1,21 @@
 """Customer portal: GET /documents?policy=P-100"""
-import json, os
+import datetime, json, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 POLICIES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json")))
+HISTORY_YEARS = 7
+
+
+def today():
+    return datetime.date.fromisoformat(os.environ.get("DEMO_TODAY", datetime.date.today().isoformat()))
+
+
+def in_window(policy):
+    if policy["ended_on"] is None:
+        return True
+    ended, now = datetime.date.fromisoformat(policy["ended_on"]), today()
+    return (ended.year + HISTORY_YEARS, ended.month, ended.day) >= (now.year, now.month, now.day)
 
 
 def documents_for(user, policy_id):
@@ -12,7 +24,7 @@ def documents_for(user, policy_id):
         return 404, []
     if policy["owner"] != user:
         return 403, []
-    if policy["ended_on"] is not None:      # active policies only
+    if not in_window(policy):      # active, or ended within the last seven years
         return 404, []
     return 200, policy["documents"]
 
