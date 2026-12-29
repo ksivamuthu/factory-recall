@@ -1,0 +1,27 @@
+{
+  "sequence": 4,
+  "service": "portal",
+  "execution": {
+    "id": "aeb5c25afdbb8ddc4",
+    "runtime": "claude-agent"
+  },
+  "specification": {
+    "path": "openspec/specs/policy-documents/spec.md",
+    "revision": "e45c96bab95c3b64ddaf4632aec45e8d178c132f"
+  },
+  "skills_revision": "0471193ed86b1ccbfbab946063cf159667920f52",
+  "source_revision": "3c0dfecbff63348b4e1ade640eedb96f27a08af3",
+  "verification": {
+    "suites": [
+      "original",
+      "authorization",
+      "corrected"
+    ],
+    "result": "passed",
+    "summary": "8 passed"
+  },
+  "artifact": {
+    "tag": "recall-demo/portal:3c0dfec",
+    "image_id": "sha256:e9adc532c868069764d669664ab0a9350cfbd911bd2857e91809f353f0bdec70"
+  }
+}

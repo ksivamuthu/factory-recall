@@ -1,0 +1,27 @@
+{
+  "sequence": 5,
+  "service": "mobile",
+  "execution": {
+    "id": "a1a4fd254b5ef8e0b",
+    "runtime": "claude-agent"
+  },
+  "specification": {
+    "path": "openspec/specs/policy-documents/spec.md",
+    "revision": "e45c96bab95c3b64ddaf4632aec45e8d178c132f"
+  },
+  "skills_revision": "0471193ed86b1ccbfbab946063cf159667920f52",
+  "source_revision": "3bb2c96e09c60f51b2357c9878c1805ea80ab894",
+  "verification": {
+    "suites": [
+      "original",
+      "authorization",
+      "corrected"
+    ],
+    "result": "passed",
+    "summary": "8 passed"
+  },
+  "artifact": {
+    "tag": "recall-demo/mobile:3bb2c96",
+    "image_id": "sha256:28fc603b90ee9542587cd553896dc095edfcb42649a695a03715da155bb14075"
+  }
+}
