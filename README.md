@@ -6,6 +6,15 @@ This repository finds which are affected, corrects them, and closes only when th
 Needs Git, Docker with Compose, Python 3.13 and pytest. OpenSpec 2.4.2 is needed only to change specifications.
 All people, policies and rules here are made up.
 
+## Replay it
+
+    ./replay.sh
+
+One command, no agent and no credentials. In a scratch folder it delivers the original services, corrects the specification,
+opens the recall, applies the two corrections, deploys the portal only (recall stays open), then deploys mobile (recall closes).
+The corrections are the commits the Claude agents made in the original run, applied as fixtures and labelled `replayed-agent-commit`.
+Commit and image IDs differ on every machine. `evidence/replay.txt` is one replay; the other files in `evidence/` are the original run.
+
 ## Commands
 
     python3 factory/factory.py deliver <service>          test, build, record
@@ -15,9 +24,6 @@ All people, policies and rules here are made up.
     python3 factory/factory.py start <id> <service>       isolated branch and worktree
     python3 factory/factory.py verify <id> <service>      scope check and independent tests
     python3 factory/factory.py status <id>                works out open or closed from running containers
-
-To repeat it without an agent, use the Git history: the branches `recall/R-001-portal-1` and `recall/R-001-mobile-1` hold the corrections.
-Image IDs will differ on your machine, so deliver and deploy the services again before `assess` or `status`.
 
 ## What was run, and what was not
 
@@ -34,6 +40,13 @@ Agent commands to try yourself, from the worktree that `start` prints:
 
 ## Known gaps
 
+- `deliver` records the newest committed specification and skills **at build time**. It does not prove what an agent read. Capture that when the run starts.
+- `--execution-id` and `--runtime` are supplied by the caller and trusted.
+- `start` refuses a second sequential start. It has no lock, so two processes at the same moment could both pass.
+- The canary rule needs a verified branch. It does not wait for a healthy live deployment.
+- `verify` uses the tests in the current checkout. Someone who can edit that checkout can edit the tests. It is a demonstration, not a security boundary.
+- `recall.json`, including its exceptions, can be edited. The candidate list is fixed when the recall opens and cannot show services with no record.
+- `CLOSED` means the tested scenarios pass on the running images. It is not proof that the whole business rule is met.
 - No test covers the exact seven-year boundary, or a policy that ages out while a service is running.
 - `gate` protects only work that goes through `factory.py`.
 - One repository and one machine. There is no signing, access control or retention policy.
