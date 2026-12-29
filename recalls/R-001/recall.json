@@ -1,0 +1,46 @@
+{
+  "id": "R-001",
+  "reason": "Eligible historical documents were left out of the specification",
+  "corrective_change": "correct-historical-document-access",
+  "superseded_spec_revisions": [
+    "0471193ed86b1ccbfbab946063cf159667920f52"
+  ],
+  "corrected_spec_revision": "e45c96bab95c3b64ddaf4632aec45e8d178c132f",
+  "canary": "portal",
+  "candidates": [
+    "portal",
+    "mobile",
+    "partner"
+  ],
+  "owners": {
+    "portal": "portal-team",
+    "mobile": "mobile-team",
+    "partner": "partner-team"
+  },
+  "assessment": {
+    "portal": {
+      "verdict": "affected",
+      "evidence": "1 failed, 6 passed: test_owner_reads_eligible_historical_policy",
+      "image_id": "sha256:db2e79315b84db907842bd1dc1c74a06bd102c4e4f325bd0cfd941b038e8c3c4"
+    },
+    "mobile": {
+      "verdict": "affected",
+      "evidence": "1 failed, 6 passed: test_owner_reads_eligible_historical_policy",
+      "image_id": "sha256:96275266b85633305f214d9bc2f023c98e9af64f3283825946bc4332dbe354c4"
+    },
+    "partner": {
+      "verdict": "unaffected",
+      "evidence": "7 passed",
+      "image_id": "sha256:787a4293fb84af6fc293f0ad72bea6645e044d8d258b19e23587ae124d42be63"
+    }
+  },
+  "work": {
+    "portal": {
+      "state": "started",
+      "attempts": 1,
+      "branch": "recall/R-001-portal-1",
+      "base": "e45c96bab95c3b64ddaf4632aec45e8d178c132f"
+    }
+  },
+  "exceptions": {}
+}
