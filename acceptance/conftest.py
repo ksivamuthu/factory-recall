@@ -14,6 +14,8 @@ def fetch(url, user=None):
         with urllib.request.urlopen(req, timeout=5) as r:
             return r.status, json.load(r)
     except urllib.error.HTTPError as e:
+        if e.code >= 500:
+            raise RuntimeError(f"server error {e.code}: no usable answer")
         return e.code, json.loads(e.read() or b"{}")
 
 
@@ -26,10 +28,14 @@ def ask():
         proc = subprocess.Popen([sys.executable, os.path.join(os.environ["SOURCE"], "app.py")],
                                 env={**os.environ, "PORT": str(port), "DEMO_TODAY": "2026-12-28"})
         url = f"http://127.0.0.1:{port}"
-    for _ in range(100):
+    deadline = time.time() + 10
+    while True:
         try:
             fetch(url + "/health"); break
-        except OSError:
+        except (OSError, RuntimeError, ValueError):
+            if time.time() > deadline:
+                if proc: proc.terminate()
+                raise RuntimeError(f"{SERVICE} is not reachable")
             time.sleep(0.05)
     yield lambda policy, user=None: fetch(url + PATHS[SERVICE].format(policy), user)
     if proc:

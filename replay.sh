@@ -2,7 +2,7 @@
 # Replays the whole recall in a scratch folder, without an agent or any credentials.
 # The two corrections are the commits the Claude agents made (3c0dfec, 3bb2c96), applied as fixtures.
 # Needs Git with this repository's full history, Docker with Compose, Python 3 and pytest.
-# It uses its own Compose project and free ports, and removes only the containers and images it created.
+# It uses its own Compose project, image names and free ports, and removes only the containers and images it created.
 set -euo pipefail
 lab="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 ORIGINAL=0471193 CORRECTED=e45c96b PORTAL_FIX=3c0dfec MOBILE_FIX=3bb2c96
@@ -17,7 +17,7 @@ read -r PORTAL_PORT MOBILE_PORT PARTNER_PORT < <(python3 -c '
 import socket
 s = [socket.socket() for _ in range(3)]
 [x.bind(("127.0.0.1", 0)) for x in s]; print(*[x.getsockname()[1] for x in s])')
-export PORTAL_PORT MOBILE_PORT PARTNER_PORT
+export PORTAL_PORT MOBILE_PORT PARTNER_PORT FACTORY_IMAGES="$FACTORY_PROJECT"
 cleanup() {
   ids="$(docker ps -aq --filter "label=com.docker.compose.project=$FACTORY_PROJECT")"; [ -z "$ids" ] || docker rm -f $ids >/dev/null
   docker network rm "${FACTORY_PROJECT}_default" >/dev/null 2>&1 || true
@@ -29,24 +29,32 @@ expect() { # expected text, then a command that must exit non-zero and print it
   if out="$(python3 -B factory/factory.py "$@" 2>&1)"; then echo "$out"; fail "'$1' should have been refused"; fi
   echo "$out"; [[ "$out" == *"$want"* ]] || fail "expected: $want"; }
 from() { git -C "$lab" archive "$@" | tar -x -C "${dest:-$repo}"; }     # from <commit> <paths>
+shows() { # expected line (regex), then a command that must succeed and print it
+  local want="$1" out; shift; echo; echo "\$ factory.py $*"
+  out="$(python3 -B factory/factory.py "$@" 2>&1)" || { echo "$out"; fail "'$1' failed"; }
+  echo "$out"; grep -Eq "$want" <<<"$out" || fail "expected: $want"; }
 f() { echo; echo "\$ factory.py $*"; python3 -B factory/factory.py "$@"; }
 say() { printf '\n== %s\n' "$1"; }
 save() { git add -A; git commit -qm "$1"; }
 
 cd "$repo"; git init -q -b main .; git config user.name replay; git config user.email replay@example.com
 from HEAD factory compose.yaml .gitignore .claude/skills/feature-audit .claude/skills/recall-remediation
-from $ORIGINAL services acceptance openspec/specs
+from $ORIGINAL services acceptance openspec/specs; from HEAD acceptance/conftest.py
 save "Original specification and services"; old="$(git rev-parse HEAD)"
 
 say "Stage 1: build and deliver from the original specification"
 for s in portal mobile partner; do f deliver $s; f deploy $s; done; save "Original deliveries"
 say "Stage 1: correct the specification, then test the original source"
-from $CORRECTED openspec acceptance; save "Correct the policy document access rule"
+from $CORRECTED openspec acceptance; from HEAD acceptance/conftest.py; save "Correct the policy document access rule"
 for s in portal mobile partner; do f replay $s "$old"; done
 say "Stage 2: open the recall and assess what is running"
 f open R-001 --old "$old" --change correct-historical-document-access --canary portal --reason "Eligible historical documents were left out"
 expect "was withdrawn by R-001" gate "$old"
-f assess R-001; save "R-001: assessed"
+portal="$(docker ps -q --filter "label=com.docker.compose.project=$FACTORY_PROJECT" --filter label=com.docker.compose.service=portal)"
+echo; echo "(portal container paused: it cannot answer, so it must not be called affected)"; docker pause "$portal" >/dev/null
+shows "^INCONCLUSIVE +portal" assess R-001
+docker unpause "$portal" >/dev/null; echo; echo "(portal container running again)"
+shows "^AFFECTED +portal" assess R-001; save "R-001: assessed"
 correct() { # service, commit that holds the agent's correction
   say "Stage 3: correct $1"; f start R-001 "$1"
   dest="$work/recall-worktrees/$1-1" from "$2" "services/$1" "recalls/R-001/$1"
@@ -60,5 +68,5 @@ say "Stage 4: build both, deploy only the portal"
 f deliver portal --runtime replayed-agent-commit; f deliver mobile --runtime replayed-agent-commit; save "Corrected deliveries"
 f deploy portal; expect "R-001: OPEN, 1 item(s) left" status R-001
 say "Stage 4: deploy mobile"
-f deploy mobile; f status R-001
+f deploy mobile; shows "^R-001: CLOSED$" status R-001
 echo; echo "REPLAY OK: every step gave the expected result"

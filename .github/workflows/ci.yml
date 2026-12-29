@@ -16,6 +16,8 @@ jobs:
     steps:
       # Pin these to full commit SHAs before real use.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2     # a pull request is checked out as a merge commit; HEAD^1 is its base
       # On a pull request, take the tests from the base branch, not from the change being judged.
       - uses: actions/checkout@v4
         if: github.event_name == 'pull_request'
@@ -26,9 +28,11 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install pytest==9.1.1
+      # During a recall the approved new tests fail on services that are not corrected yet.
+      # A pull request must pass for every service it changes. For a service it does not change, the result
+      # is the base branch's own state, so it is reported and does not block somebody else's correction.
+      # On main the job stays red until every service is corrected. That is the true state of the code.
       - env:
           SERVICE: ${{ matrix.service }}
           SOURCE: ${{ github.workspace }}/services/${{ matrix.service }}
-        run: |
-          if [ -d trusted ]; then cd trusted; fi
-          python -B -m pytest -q acceptance
+        run: bash .github/acceptance.sh

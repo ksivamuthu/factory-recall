@@ -1,0 +1,39 @@
+$ openspec validate clarify-seven-year-boundary --strict
+Change 'clarify-seven-year-boundary' is valid
+$ openspec archive clarify-seven-year-boundary -y
+Task status: ✓ Complete
+
+Specs to update:
+  policy-documents: update
+Applying changes to openspec/specs/policy-documents/spec.md:
+  ~ 1 modified
+Totals: + 0, ~ 1, - 0, → 0
+Specs updated successfully.
+Change 'clarify-seven-year-boundary' archived as '2026-12-28-clarify-seven-year-boundary'.
+
+$ SERVICE=portal SOURCE=services/portal pytest acceptance   (current source)
+............                                                             [100%]
+12 passed
+$ SERVICE=mobile SOURCE=services/mobile pytest acceptance   (current source)
+............                                                             [100%]
+12 passed
+$ SERVICE=partner SOURCE=services/partner pytest acceptance   (current source)
+............                                                             [100%]
+12 passed
+$ SERVICE=portal SOURCE=<portal at 0471193> pytest acceptance/test_boundary.py   (original source)
+FFF.                                                                     [100%]
+=========================== short test summary info ============================
+FAILED acceptance/test_boundary.py::test_seventh_anniversary_is_the_last_day
+FAILED acceptance/test_boundary.py::test_policy_ages_out_while_the_service_is_running
+FAILED acceptance/test_boundary.py::test_29_february_ends_on_28_february - as...
+3 failed, 1 passed
+$ SERVICE=mobile SOURCE=<mobile at 0471193> pytest acceptance/test_boundary.py   (original source)
+FFF.                                                                     [100%]
+=========================== short test summary info ============================
+FAILED acceptance/test_boundary.py::test_seventh_anniversary_is_the_last_day
+FAILED acceptance/test_boundary.py::test_policy_ages_out_while_the_service_is_running
+FAILED acceptance/test_boundary.py::test_29_february_ends_on_28_february - as...
+3 failed, 1 passed
+$ SERVICE=partner SOURCE=<partner at 0471193> pytest acceptance/test_boundary.py   (original source)
+....                                                                     [100%]
+4 passed

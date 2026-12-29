@@ -6,13 +6,15 @@ This is lab code. The JSON it writes is a local convention, not a standard. PROV
   execution              = prov:Activity      the source/image "wasGeneratedBy" the run
   runtime                = prov:Agent         the run "wasAssociatedWith" it
 """
-import argparse, datetime, glob, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, glob, json, os, re, subprocess, sys, tempfile
+import xml.etree.ElementTree as ET
 
 ROOT = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
 os.chdir(ROOT)
 SPEC = "openspec/specs/policy-documents/spec.md"
 PORTS = {s: int(os.environ.get(s.upper() + "_PORT", d)) for s, d in {"portal": 8101, "mobile": 8102, "partner": 8103}.items()}
 PROJECT = os.environ.get("FACTORY_PROJECT", "factory-recall")      # Docker Compose project
+IMAGES = os.environ.get("FACTORY_IMAGES", "recall-demo")              # image name prefix
 MAX_ATTEMPTS, MAX_PARALLEL = 2, 1
 
 
@@ -48,15 +50,26 @@ def superseded():
 
 
 def tests(service, *suites, source=None, url=None):
-    """Run acceptance tests from this checkout. Returns passed / failed / error and a summary."""
+    """Run acceptance tests from this checkout. Returns passed / failed / error, a summary and the failed tests.
+
+    "failed" means a test got an answer and the answer was wrong. If any test could not get an answer
+    (refused, timed out, server error, broken setup), the result is "error": that says nothing about the rule.
+    """
     env = {**os.environ, "SERVICE": service, "PYTHONDONTWRITEBYTECODE": "1"}
     env.pop("URL", None); env.pop("SOURCE", None)
     env["URL" if url else "SOURCE"] = url or os.path.abspath(source)
-    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=no", "-p", "no:cacheprovider",
-                        *[f"acceptance/test_{s}.py" for s in suites]], env=env, text=True, capture_output=True)
-    summary = re.sub(r" in [\d.]+s", "", r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else "no result"
-    failed = [l.split("::")[1].split(" ")[0] for l in r.stdout.splitlines() if l.startswith("FAILED")]
-    return {0: "passed", 1: "failed"}.get(r.returncode, "error"), summary, failed
+    with tempfile.TemporaryDirectory() as d:
+        report = os.path.join(d, "report.xml")
+        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=no", "-p", "no:cacheprovider", f"--junitxml={report}",
+                            *[f"acceptance/test_{s}.py" for s in suites]], env=env, text=True, capture_output=True)
+        cases = list(ET.parse(report).iter("testcase")) if os.path.exists(report) else []
+    lines = [l for l in r.stdout.strip().splitlines() if not l.startswith("- generated xml")]
+    summary = re.sub(r" in [\d.]+s.*", "", lines[-1]) if lines else "no result"
+    wrong = [c.get("name") for c in cases for f in c.iter("failure") if f.get("message", "").startswith(("assert", "AssertionError"))]
+    no_answer = [c.get("name") for c in cases if c.find("error") is not None or (c.find("failure") is not None and c.get("name") not in wrong)]
+    if no_answer or not cases or r.returncode not in (0, 1):
+        return "error", f"{summary}; {len(no_answer)} got no usable answer", no_answer
+    return ("failed" if wrong else "passed"), summary, wrong
 
 
 def current_suites():
@@ -93,7 +106,7 @@ def deliver(a):
     if result != "passed":
         sys.exit(1)
     source = last_commit(f"services/{a.service}")
-    tag = f"recall-demo/{a.service}:{source[:7]}"
+    tag = f"{IMAGES}/{a.service}:{source[:7]}"
     sh("docker", "build", "-q", "-t", tag, f"services/{a.service}")
     n = len(records()) + 1
     rec = {"sequence": n, "service": a.service,
@@ -139,7 +152,7 @@ def assess(a):
         else:
             result, summary, failed = tests(s, "authorization", "corrected", url=f"http://127.0.0.1:{PORTS[s]}")
             verdict = {"passed": "unaffected", "failed": "affected"}.get(result, "inconclusive")
-            why = summary if not failed else f"{summary}: {', '.join(failed)}"
+            why = f"{summary}: {', '.join(failed)}" if result == "failed" else summary
         r["assessment"][s] = {"verdict": verdict, "evidence": why, "image_id": img}
         print(f"{verdict.upper():<13}{s:<9}{why}")
     save(recall_path(a.id), r)
