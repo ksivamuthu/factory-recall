@@ -1,4 +1,4 @@
-name: factory-recall
+name: "${FACTORY_PROJECT:-factory-recall}"
 x-service: &service
   environment: {DEMO_TODAY: "2026-12-28"}
   healthcheck:
@@ -6,6 +6,6 @@ x-service: &service
     interval: 1s
     retries: 20
 services:
-  portal:  {<<: *service, image: "${PORTAL_IMAGE:-not-delivered-yet}",  ports: ["127.0.0.1:8101:8000"]}
-  mobile:  {<<: *service, image: "${MOBILE_IMAGE:-not-delivered-yet}",  ports: ["127.0.0.1:8102:8000"]}
-  partner: {<<: *service, image: "${PARTNER_IMAGE:-not-delivered-yet}", ports: ["127.0.0.1:8103:8000"]}
+  portal:  {<<: *service, image: "${PORTAL_IMAGE:-not-delivered-yet}",  ports: ["127.0.0.1:${PORTAL_PORT:-8101}:8000"]}
+  mobile:  {<<: *service, image: "${MOBILE_IMAGE:-not-delivered-yet}",  ports: ["127.0.0.1:${MOBILE_PORT:-8102}:8000"]}
+  partner: {<<: *service, image: "${PARTNER_IMAGE:-not-delivered-yet}", ports: ["127.0.0.1:${PARTNER_PORT:-8103}:8000"]}

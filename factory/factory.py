@@ -11,7 +11,8 @@ import argparse, datetime, glob, json, os, re, shutil, subprocess, sys, tempfile
 ROOT = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
 os.chdir(ROOT)
 SPEC = "openspec/specs/policy-documents/spec.md"
-PORTS = {"portal": 8101, "mobile": 8102, "partner": 8103}
+PORTS = {s: int(os.environ.get(s.upper() + "_PORT", d)) for s, d in {"portal": 8101, "mobile": 8102, "partner": 8103}.items()}
+PROJECT = os.environ.get("FACTORY_PROJECT", "factory-recall")      # Docker Compose project
 MAX_ATTEMPTS, MAX_PARALLEL = 2, 1
 
 
@@ -63,7 +64,7 @@ def current_suites():
 
 
 def running_image(service):
-    cid = sh("docker", "ps", "-q", "--filter", "label=com.docker.compose.project=factory-recall",
+    cid = sh("docker", "ps", "-q", "--filter", f"label=com.docker.compose.project={PROJECT}",
              "--filter", f"label=com.docker.compose.service={service}")
     return sh("docker", "inspect", "-f", "{{.Image}}", cid) if cid else None
 
