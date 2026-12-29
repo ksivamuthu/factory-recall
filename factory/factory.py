@@ -97,7 +97,11 @@ def gate(a):
 
 
 def deliver(a):
-    spec = last_commit(SPEC)
+    # With --run, use what was pinned when the agent run started. Without it, fall back to the newest specification.
+    run = (load(f"runs/{a.run}.json") or sys.exit(f"no run note {a.run}")) if a.run else None
+    if run and run["service"] != a.service:
+        sys.exit(f"REJECTED  {a.run} was started for {run['service']}")
+    spec = run["specification"]["revision"] if run else last_commit(SPEC)
     gate(argparse.Namespace(spec_revision=spec))
     if sh("git", "status", "--porcelain", f"services/{a.service}"):
         sys.exit("commit the service before delivering it")
@@ -110,9 +114,10 @@ def deliver(a):
     sh("docker", "build", "-q", "-t", tag, f"services/{a.service}")
     n = len(records()) + 1
     rec = {"sequence": n, "service": a.service,
-           "execution": {"id": a.execution_id or f"fixture-{n}", "runtime": a.runtime},
+           "execution": {"id": a.run or a.execution_id or f"fixture-{n}", "runtime": a.runtime},
            "specification": {"path": SPEC, "revision": spec},
-           "skills_revision": last_commit(".claude/skills") or None,
+           "captured": "run start" if run else "build time",
+           "skills_revision": run["skills"] if run else last_commit(".claude/skills") or None,
            "source_revision": source,
            "verification": {"suites": current_suites(), "result": result, "summary": summary},
            "artifact": {"tag": tag, "image_id": sh("docker", "image", "inspect", "-f", "{{.Id}}", tag)}}
@@ -245,7 +250,7 @@ p = argparse.ArgumentParser(); sub = p.add_subparsers(required=True)
 def cmd(fn, *args, name=None):
     c = sub.add_parser(name or fn.__name__); c.set_defaults(fn=fn)
     for x in args: c.add_argument(x) if not x.startswith("--") else c.add_argument(x, default={"--runtime": "fixture"}.get(x))
-cmd(gate, "spec_revision"); cmd(deliver, "service", "--execution-id", "--runtime"); cmd(deploy, "service")
+cmd(gate, "spec_revision"); cmd(deliver, "service", "--execution-id", "--runtime", "--run"); cmd(deploy, "service")
 cmd(open_recall, "id", "--old", "--change", "--reason", "--canary", name="open"); cmd(assess, "id"); cmd(start, "id", "service")
 cmd(verify, "id", "service", "--execution-id", "--runtime"); cmd(replay, "service", "revision"); cmd(status, "id")
 args = p.parse_args(); args.fn(args)

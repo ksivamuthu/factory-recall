@@ -1,0 +1,102 @@
+# Open Factory Spec v0.2.0: https://github.com/warpdotdev/open-factory-spec
+# One factory, two ways in: ordinary work and a recall. Both leave through the same verify and ship stages.
+schemaVersion: "0.2.0"
+name: Policy documents factory
+description: Builds three insurance document services and can recall what it built.
+codeForges: [github]
+repositories:
+  - owner: ksivamuthu
+    name: factory-recall
+workerDefaults:
+  harness:
+    type: claude-code
+    model: claude-opus-5-6
+# x- fields are the spec's extension point. These two are ours. The spec has no delivery record or recall state.
+x-recall:
+  runs: runs                 # one note per agent run, written when the run starts
+  deliveries: lineage        # one note per release
+blueprint:
+  worker: foreman
+  start:
+    to:
+      - stage: implement
+        when: The request is ordinary new work.
+      - stage: find
+        when: A product owner approved a recall of a specification revision.
+  stages:
+    implement:
+      worker: builder
+      inputs: The approved specification and one service name.
+      outputs: A branch that changes only that service.
+      prompt: { file: stages/implement.md }
+      to: verify
+
+    find:
+      worker: foreman
+      inputs: The recall ID, the withdrawn revision and the corrected revision.
+      outputs: One verdict per candidate, from tests against the running services.
+      prompt: { file: stages/find.md }
+      to:
+        - stage: audit
+          when: At least one service is affected or inconclusive.
+        - stage: end
+          when: Every candidate is unaffected.
+
+    audit:
+      worker: auditor
+      inputs: One service name and the corrected specification.
+      outputs: A verdict with file and line evidence. No code changes.
+      prompt: { file: stages/audit.md }
+      gates:
+        owner_approval:
+          prompt: Show the service owner the verdict and evidence. Ask if this service may be corrected.
+          outputs: "'approved' to correct it, or 'exception' with a name and a reason."
+      to:
+        - stage: correct
+          when: owner_approval is 'approved'.
+        - stage: prove
+          when: owner_approval is 'exception'.
+
+    correct:
+      worker: fixer
+      inputs: The recall ID, one affected service and its worktree.
+      outputs: A branch that changes only that service, and a short plan.
+      prompt: { file: stages/correct.md }
+      to: verify
+
+    verify:
+      worker: verifier
+      inputs: One branch and its service name.
+      outputs: The scope check and the test summary, printed by the script.
+      prompt: { file: stages/verify.md }
+      to:
+        - stage: ship
+          when: The script printed RESULT verified.
+        - stage: correct
+          when: The script printed RESULT failed and this is a recall with attempts left.
+        - stage: implement
+          when: The script printed RESULT failed and this is ordinary work.
+
+    ship:
+      worker: foreman
+      inputs: A verified branch.
+      outputs: The delivery note and the image that is now running.
+      prompt: { file: stages/ship.md }
+      to:
+        - stage: prove
+          when: This is a recall.
+        - stage: end
+          when: This is ordinary work.
+
+    prove:
+      worker: foreman
+      inputs: The recall ID.
+      outputs: OPEN or CLOSED, as printed by the script.
+      prompt: { file: stages/prove.md }
+      to:
+        - stage: end
+          when: The script printed CLOSED.
+        - stage: ship
+          when: A corrected image exists but is not running.
+        - stage: audit
+          when: A service is still affected or inconclusive.
