@@ -1,0 +1,8 @@
+# People who do not write the corrections own the rules the corrections are checked against.
+/acceptance/        @example-org/quality-engineering
+/openspec/specs/    @example-org/product-owners
+/factory/           @example-org/platform-engineering
+/.claude/skills/    @example-org/platform-engineering
+/services/portal/   @example-org/portal-team
+/services/mobile/   @example-org/mobile-team
+/services/partner/  @example-org/partner-team

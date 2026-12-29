@@ -1,0 +1,7 @@
+{
+  "P-100": {"owner": "asha",  "ended_on": null,         "documents": ["schedule-100", "terms-100"], "restricted": []},
+  "P-200": {"owner": "asha",  "ended_on": "2024-03-31", "documents": ["schedule-200", "claim-200"], "restricted": ["investigation-200"]},
+  "P-300": {"owner": "asha",  "ended_on": "2016-05-31", "documents": ["schedule-300"], "restricted": []},
+  "P-400": {"owner": "ben",   "ended_on": "2025-01-31", "documents": ["schedule-400"], "restricted": []},
+  "P-500": {"owner": "ben",   "ended_on": null,         "documents": ["schedule-500"], "restricted": ["fraud-note-500"]}
+}

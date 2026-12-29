@@ -1,0 +1,34 @@
+name: Independent verification
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [portal, mobile, partner]
+    steps:
+      # Pin these to full commit SHAs before real use.
+      - uses: actions/checkout@v4
+      # On a pull request, take the tests from the base branch, not from the change being judged.
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest==9.1.1
+      - env:
+          SERVICE: ${{ matrix.service }}
+          SOURCE: ${{ github.workspace }}/services/${{ matrix.service }}
+        run: |
+          if [ -d trusted ]; then cd trusted; fi
+          python -B -m pytest -q acceptance
