@@ -1,6 +1,9 @@
 # People who do not write the corrections own the rules the corrections are checked against.
+# Illustration only: these are placeholder teams. This file asks for reviews; it does not block a merge.
+# To enforce it, use real teams and a branch ruleset that requires code owner review.
 /acceptance/        @example-org/quality-engineering
 /openspec/specs/    @example-org/product-owners
+/.github/           @example-org/platform-engineering
 /factory/           @example-org/platform-engineering
 /.claude/skills/    @example-org/platform-engineering
 /services/portal/   @example-org/portal-team
