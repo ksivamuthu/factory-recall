@@ -2,54 +2,54 @@
 == Stage 1: build and deliver from the original specification
 
 $ factory.py deliver portal
-ALLOWED   spec 6ee7d78
+ALLOWED   spec 8607af2
 TESTS     portal: 4 passed
-BUILT     recall-demo/portal:6ee7d78  afec39d96ea9
+BUILT     recall-demo/portal:8607af2  93e4bce13404
 
 $ factory.py deploy portal
-DEPLOYED  portal  afec39d96ea9
+DEPLOYED  portal  93e4bce13404
 
 $ factory.py deliver mobile
-ALLOWED   spec 6ee7d78
+ALLOWED   spec 8607af2
 TESTS     mobile: 4 passed
-BUILT     recall-demo/mobile:6ee7d78  5e0451bf2871
+BUILT     recall-demo/mobile:8607af2  6c58c22a2d48
 
 $ factory.py deploy mobile
-DEPLOYED  mobile  5e0451bf2871
+DEPLOYED  mobile  6c58c22a2d48
 
 $ factory.py deliver partner
-ALLOWED   spec 6ee7d78
+ALLOWED   spec 8607af2
 TESTS     partner: 4 passed
-BUILT     recall-demo/partner:6ee7d78  ba0ee52664d7
+BUILT     recall-demo/partner:8607af2  30a25a213132
 
 $ factory.py deploy partner
-DEPLOYED  partner  ba0ee52664d7
+DEPLOYED  partner  30a25a213132
 
 == Stage 1: correct the specification, then test the original source
 
-$ factory.py replay portal 6ee7d784e9a2b52a850d2d18424f1744362e6974
-portal   6ee7d78  original      1 passed
-portal   6ee7d78  authorization 3 passed
-portal   6ee7d78  corrected     1 failed, 3 passed
+$ factory.py replay portal 8607af2b43e682eed7d266fa802950dea78a15ab
+portal   8607af2  original      1 passed
+portal   8607af2  authorization 3 passed
+portal   8607af2  corrected     1 failed, 3 passed
 
-$ factory.py replay mobile 6ee7d784e9a2b52a850d2d18424f1744362e6974
-mobile   6ee7d78  original      1 passed
-mobile   6ee7d78  authorization 3 passed
-mobile   6ee7d78  corrected     1 failed, 3 passed
+$ factory.py replay mobile 8607af2b43e682eed7d266fa802950dea78a15ab
+mobile   8607af2  original      1 passed
+mobile   8607af2  authorization 3 passed
+mobile   8607af2  corrected     1 failed, 3 passed
 
-$ factory.py replay partner 6ee7d784e9a2b52a850d2d18424f1744362e6974
-partner  6ee7d78  original      1 passed
-partner  6ee7d78  authorization 3 passed
-partner  6ee7d78  corrected     4 passed
+$ factory.py replay partner 8607af2b43e682eed7d266fa802950dea78a15ab
+partner  8607af2  original      1 passed
+partner  8607af2  authorization 3 passed
+partner  8607af2  corrected     4 passed
 
 == Stage 2: open the recall and assess what is running
 
-$ factory.py open R-001 --old 6ee7d784e9a2b52a850d2d18424f1744362e6974 --change correct-historical-document-access --canary portal --reason Eligible historical documents were left out
-OPENED    R-001: spec 6ee7d78 withdrawn, f3c499b replaces it
-CANDIDATES (built from 6ee7d78): portal, mobile, partner
+$ factory.py open R-001 --old 8607af2b43e682eed7d266fa802950dea78a15ab --change correct-historical-document-access --canary portal --reason Eligible historical documents were left out
+OPENED    R-001: spec 8607af2 withdrawn, a5925c4 replaces it
+CANDIDATES (built from 8607af2): portal, mobile, partner
 
-$ factory.py gate 6ee7d784e9a2b52a850d2d18424f1744362e6974
-REJECTED  spec 6ee7d78 was withdrawn by R-001. Start from f3c499b.
+$ factory.py gate 8607af2b43e682eed7d266fa802950dea78a15ab
+REJECTED  spec 8607af2 was withdrawn by R-001. Start from a5925c4.
 
 $ factory.py assess R-001
 AFFECTED     portal   1 failed, 6 passed: test_owner_reads_eligible_historical_policy
@@ -59,10 +59,13 @@ UNAFFECTED   partner  7 passed
 $ factory.py start R-001 mobile
 REFUSED   mobile waits for the canary, portal
 
+$ factory.py start R-001 partner
+REFUSED   partner is not confirmed affected
+
 == Stage 3: correct portal
 
 $ factory.py start R-001 portal
-ALLOWED   spec f3c499b
+ALLOWED   spec a5925c4
 STARTED   portal on recall/R-001-portal-1
 WORKTREE  <scratch>/recall-worktrees/portal-1
 
@@ -74,7 +77,7 @@ RESULT    verified
 == Stage 3: correct mobile
 
 $ factory.py start R-001 mobile
-ALLOWED   spec f3c499b
+ALLOWED   spec a5925c4
 STARTED   mobile on recall/R-001-mobile-1
 WORKTREE  <scratch>/recall-worktrees/mobile-1
 
@@ -86,35 +89,37 @@ RESULT    verified
 == Stage 4: build both, deploy only the portal
 
 $ factory.py deliver portal --runtime replayed-agent-commit
-ALLOWED   spec f3c499b
+ALLOWED   spec a5925c4
 TESTS     portal: 8 passed
-BUILT     recall-demo/portal:dcc0a78  9aab3e19d694
+BUILT     recall-demo/portal:52ef1fd  0870c7704901
 
 $ factory.py deliver mobile --runtime replayed-agent-commit
-ALLOWED   spec f3c499b
+ALLOWED   spec a5925c4
 TESTS     mobile: 8 passed
-BUILT     recall-demo/mobile:5c0cc5b  ebaad34d2ea9
+BUILT     recall-demo/mobile:1b3d9c9  1d47c801d5b9
 
 $ factory.py deploy portal
-DEPLOYED  portal  9aab3e19d694
+DEPLOYED  portal  0870c7704901
 
 $ factory.py status R-001
 service  assessed      source       running image  live check  state
-portal   affected      corrected    9aab3e19d694   passed      corrected, live
-mobile   affected      corrected    5e0451bf2871   failed      OPEN: fix not running
-partner  unaffected    unchanged    ba0ee52664d7   passed      verified unaffected
+portal   affected      corrected    0870c7704901   passed      corrected, live
+mobile   affected      corrected    6c58c22a2d48   failed      OPEN: fix not running
+partner  unaffected    unchanged    30a25a213132   passed      verified unaffected
 
 R-001: OPEN, 1 item(s) left
 
 == Stage 4: deploy mobile
 
 $ factory.py deploy mobile
-DEPLOYED  mobile  ebaad34d2ea9
+DEPLOYED  mobile  1d47c801d5b9
 
 $ factory.py status R-001
 service  assessed      source       running image  live check  state
-portal   affected      corrected    9aab3e19d694   passed      corrected, live
-mobile   affected      corrected    ebaad34d2ea9   passed      corrected, live
-partner  unaffected    unchanged    ba0ee52664d7   passed      verified unaffected
+portal   affected      corrected    0870c7704901   passed      corrected, live
+mobile   affected      corrected    1d47c801d5b9   passed      corrected, live
+partner  unaffected    unchanged    30a25a213132   passed      verified unaffected
 
 R-001: CLOSED
+
+REPLAY OK: every step gave the expected result

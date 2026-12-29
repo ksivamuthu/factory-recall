@@ -13,7 +13,9 @@ All people, policies and rules here are made up.
 One command, no agent and no credentials. In a scratch folder it delivers the original services, corrects the specification,
 opens the recall, applies the two corrections, deploys the portal only (recall stays open), then deploys mobile (recall closes).
 The corrections are the commits the Claude agents made in the original run, applied as fixtures and labelled `replayed-agent-commit`.
-Commit and image IDs differ on every machine. `evidence/replay.txt` is one replay; the other files in `evidence/` are the original run.
+It needs this repository's full history, so clone without `--depth`. It picks free ports, uses its own Compose project,
+removes only the containers and images it created, and fails if a step that should be refused is allowed.
+Commit and image IDs differ on every machine. `evidence/replay.txt` is one replay; the other files in `evidence/` are the original run, made at commit `58aac8e`.
 
 ## Commands
 
