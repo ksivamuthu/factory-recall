@@ -7,7 +7,8 @@ Back to the [README](../README.md).
 - Run on 28 December 2026, locally: everything in `evidence/`, with real containers.
 - Written by hand for the lab: the three original services. Their records say `fixture`.
 - Done by Claude agents started from a Claude session: the feature audit and both corrections.
-- Not run: the GitHub Actions workflow, GitHub issues, Copilot, and `claude -p` (not signed in where this was built).
+- The GitHub Actions workflow first ran on 29 December 2026, on `main`, and passed for all three services. Its pull request path was only simulated locally (`evidence/7-ci-simulation.txt`).
+- Not run: GitHub issues, Copilot, and `claude -p` (not signed in where this was built).
 - Owner review was not performed. In the lab, a verified branch is merged straight away.
 
 Agent commands to try yourself, from the worktree that `start` prints:

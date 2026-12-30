@@ -1,6 +1,6 @@
 # Design notes for a real factory
 
-Nothing on this page is built in this repository, except the CI script in "Promoting tests that are meant to fail", which was run only locally.
+Nothing on this page is built in this repository, except the CI script in "Promoting tests that are meant to fail".
 It is extra detail for [Your Software Factory Needs a Recall Plan](https://www.sivamuthukumar.com/blog/software-factory-recall-plan).
 
 ## What can be recalled
@@ -67,7 +67,7 @@ correction can never merge, because the other service is still failing. The sequ
 This works here because the services share no code. If they did, a change to the shared code would have to count as a change to each service.
 A pull request can also edit the workflow itself, so a ruleset must require code owner review for `.github/`, `acceptance/` and `openspec/`.
 CODEOWNERS uses placeholder teams and blocks nothing by itself. In separate repositories, pin a central, protected test revision instead.
-The script was run locally. The workflow has not run on GitHub.
+The workflow runs on `main` on GitHub. The pull request path was only simulated locally.
 
 ## A Copilot version
 

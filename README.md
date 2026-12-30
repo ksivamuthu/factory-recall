@@ -1,5 +1,7 @@
 # Factory Recall
 
+[![Independent verification](https://github.com/ksivamuthu/factory-recall/actions/workflows/ci.yml/badge.svg)](https://github.com/ksivamuthu/factory-recall/actions/workflows/ci.yml)
+
 **Your software factory shipped a wrong decision to several services. How do you find them, fix only the broken ones, and prove the fix is live?**
 
 This repository is a small, working demo of that. You can run the whole thing with one command.
@@ -95,7 +97,7 @@ python3 factory/factory.py status <id>                       # open or closed, f
 
 - **It is not production-ready.** One machine, no locking, no signing and no access control. The record files can be edited by hand.
 - **The factory files have not run in Warp's product.** They pass the official schemas, and a small local script reads them. It doesn't start agents, wait for approvals or listen for GitHub events.
-- **GitHub Actions and Copilot were not run.** The sample workflow's script was tested only on a local machine.
+- **GitHub Actions runs only the acceptance tests.** The [workflow](.github/workflows/ci.yml) passes on `main`. Its pull request path was tested only on a local machine, and the recall itself doesn't run there. Copilot was not used.
 - **`CLOSED` covers only what the tests check.** It doesn't prove that the whole business rule is met.
 
 The full list is in [docs/limitations.md](docs/limitations.md). Ideas for doing this in a real company are in [docs/design-notes.md](docs/design-notes.md).
