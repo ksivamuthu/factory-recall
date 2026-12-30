@@ -2,54 +2,80 @@
 == Stage 1: build and deliver from the original specification
 
 $ factory.py deliver portal
-ALLOWED   spec c1c1aa3
+ALLOWED   spec a5e1ea1
 TESTS     portal: 4 passed
-BUILT     factory-recall-replay-tmp-ch0gzgdizy/portal:c1c1aa3  8dd485f6a171
+BUILT     factory-recall-replay-tmp-j8honkenpp/portal:a5e1ea1  1399762e6782
 
 $ factory.py deploy portal
-DEPLOYED  portal  8dd485f6a171
+DEPLOYED  portal  1399762e6782
 
 $ factory.py deliver mobile
-ALLOWED   spec c1c1aa3
+ALLOWED   spec a5e1ea1
 TESTS     mobile: 4 passed
-BUILT     factory-recall-replay-tmp-ch0gzgdizy/mobile:c1c1aa3  15095a13ed3c
+BUILT     factory-recall-replay-tmp-j8honkenpp/mobile:a5e1ea1  5c4dcb73f58b
 
 $ factory.py deploy mobile
-DEPLOYED  mobile  15095a13ed3c
+DEPLOYED  mobile  5c4dcb73f58b
 
 $ factory.py deliver partner
-ALLOWED   spec c1c1aa3
+ALLOWED   spec a5e1ea1
 TESTS     partner: 4 passed
-BUILT     factory-recall-replay-tmp-ch0gzgdizy/partner:c1c1aa3  be016d858131
+BUILT     factory-recall-replay-tmp-j8honkenpp/partner:a5e1ea1  979285584052
 
 $ factory.py deploy partner
-DEPLOYED  partner  be016d858131
+DEPLOYED  partner  979285584052
+
+== Stage 1: check the factory definition, and start ordinary work on the portal
+
+$ ofs.py check
+ok       ofs/factory.yaml
+ok       ofs/workers/auditor/worker.md
+ok       ofs/workers/builder/worker.md
+ok       ofs/workers/fixer/worker.md
+ok       ofs/workers/foreman/worker.md
+ok       ofs/workers/verifier/worker.md
+ok       ofs/automations/recall-approved/automation.md
+ok       ofs/automations/recall-daily-check/automation.md
+VALID    Open Factory Spec 0.2.0: 5 workers, 7 stages, 2 automations
+
+$ ofs.py start implement portal
+RUN       run-001  stage implement, worker builder, service portal
+SPEC      a5e1ea1
+TASK
+  You change one service so that it meets the approved specification. Work only in the branch you are given.
+  
+  Implement the approved specification `openspec/specs/policy-documents/spec.md` in `services/portal/`. Change nothing else.
 
 == Stage 1: correct the specification, then test the original source
 
-$ factory.py replay portal c1c1aa3277894530b91b5f4d0f4a2bccbd3541c4
-portal   c1c1aa3  original      1 passed
-portal   c1c1aa3  authorization 3 passed
-portal   c1c1aa3  corrected     1 failed, 3 passed
+$ factory.py replay portal a5e1ea16c11032d32f64ac15233ec3c86ddea42b
+portal   a5e1ea1  original      1 passed
+portal   a5e1ea1  authorization 3 passed
+portal   a5e1ea1  corrected     1 failed, 3 passed
 
-$ factory.py replay mobile c1c1aa3277894530b91b5f4d0f4a2bccbd3541c4
-mobile   c1c1aa3  original      1 passed
-mobile   c1c1aa3  authorization 3 passed
-mobile   c1c1aa3  corrected     1 failed, 3 passed
+$ factory.py replay mobile a5e1ea16c11032d32f64ac15233ec3c86ddea42b
+mobile   a5e1ea1  original      1 passed
+mobile   a5e1ea1  authorization 3 passed
+mobile   a5e1ea1  corrected     1 failed, 3 passed
 
-$ factory.py replay partner c1c1aa3277894530b91b5f4d0f4a2bccbd3541c4
-partner  c1c1aa3  original      1 passed
-partner  c1c1aa3  authorization 3 passed
-partner  c1c1aa3  corrected     4 passed
+$ factory.py replay partner a5e1ea16c11032d32f64ac15233ec3c86ddea42b
+partner  a5e1ea1  original      1 passed
+partner  a5e1ea1  authorization 3 passed
+partner  a5e1ea1  corrected     4 passed
 
 == Stage 2: open the recall and assess what is running
 
-$ factory.py open R-001 --old c1c1aa3277894530b91b5f4d0f4a2bccbd3541c4 --change correct-historical-document-access --canary portal --reason Eligible historical documents were left out
-OPENED    R-001: spec c1c1aa3 withdrawn, 5725965 replaces it
-CANDIDATES (built from c1c1aa3): portal, mobile, partner
+$ factory.py open R-001 --old a5e1ea16c11032d32f64ac15233ec3c86ddea42b --change correct-historical-document-access --canary portal --reason Eligible historical documents were left out
+OPENED    R-001: spec a5e1ea1 withdrawn, cc4a145 replaces it
+CANDIDATES (built from a5e1ea1): portal, mobile, partner
 
-$ factory.py gate c1c1aa3277894530b91b5f4d0f4a2bccbd3541c4
-REJECTED  spec c1c1aa3 was withdrawn by R-001. Start from 5725965.
+$ factory.py gate a5e1ea16c11032d32f64ac15233ec3c86ddea42b
+REJECTED  spec a5e1ea1 was withdrawn by R-001. Start from cc4a145.
+
+(run-001 started before the recall and still holds the old specification)
+
+$ factory.py deliver portal --run run-001
+REJECTED  spec a5e1ea1 was withdrawn by R-001. Start from cc4a145.
 
 (portal container paused: it cannot answer, so it must not be called affected)
 
@@ -74,11 +100,20 @@ REFUSED   partner is not confirmed affected
 == Stage 3: correct portal
 
 $ factory.py start R-001 portal
-ALLOWED   spec 5725965
+ALLOWED   spec cc4a145
 STARTED   portal on recall/R-001-portal-1
-WORKTREE  /tmp/tmp.Ch0GzgdIZY/recall-worktrees/portal-1
+WORKTREE  /tmp/tmp.J8HONKENPP/recall-worktrees/portal-1
 
-$ factory.py verify R-001 portal --runtime replayed-agent-commit --execution-id 3c0dfec
+$ ofs.py start correct portal --recall R-001
+RUN       run-002  stage correct, worker fixer, service portal
+SPEC      cc4a145
+SKILL     recall-remediation a5e1ea1
+TASK
+  You correct one affected service inside its worktree. Use the recall-remediation skill and stay inside its limits.
+  
+  Use the recall-remediation skill. Recall `R-001`, service `portal`. Work only inside the worktree you are given.
+
+$ factory.py verify R-001 portal --runtime replayed-agent-commit --execution-id run-002
 SCOPE     ok: recalls/R-001/portal/plan.md, services/portal/app.py
 TESTS     8 passed
 RESULT    verified
@@ -86,48 +121,57 @@ RESULT    verified
 == Stage 3: correct mobile
 
 $ factory.py start R-001 mobile
-ALLOWED   spec 5725965
+ALLOWED   spec cc4a145
 STARTED   mobile on recall/R-001-mobile-1
-WORKTREE  /tmp/tmp.Ch0GzgdIZY/recall-worktrees/mobile-1
+WORKTREE  /tmp/tmp.J8HONKENPP/recall-worktrees/mobile-1
 
-$ factory.py verify R-001 mobile --runtime replayed-agent-commit --execution-id 3bb2c96
+$ ofs.py start correct mobile --recall R-001
+RUN       run-003  stage correct, worker fixer, service mobile
+SPEC      cc4a145
+SKILL     recall-remediation a5e1ea1
+TASK
+  You correct one affected service inside its worktree. Use the recall-remediation skill and stay inside its limits.
+  
+  Use the recall-remediation skill. Recall `R-001`, service `mobile`. Work only inside the worktree you are given.
+
+$ factory.py verify R-001 mobile --runtime replayed-agent-commit --execution-id run-003
 SCOPE     ok: recalls/R-001/mobile/plan.md, services/mobile/app.py
 TESTS     8 passed
 RESULT    verified
 
 == Stage 4: build both, deploy only the portal
 
-$ factory.py deliver portal --runtime replayed-agent-commit
-ALLOWED   spec 5725965
+$ factory.py deliver portal --run run-002 --runtime replayed-agent-commit
+ALLOWED   spec cc4a145
 TESTS     portal: 8 passed
-BUILT     factory-recall-replay-tmp-ch0gzgdizy/portal:53a2115  39360b13a498
+BUILT     factory-recall-replay-tmp-j8honkenpp/portal:10d0758  913b9734404a
 
-$ factory.py deliver mobile --runtime replayed-agent-commit
-ALLOWED   spec 5725965
+$ factory.py deliver mobile --run run-003 --runtime replayed-agent-commit
+ALLOWED   spec cc4a145
 TESTS     mobile: 8 passed
-BUILT     factory-recall-replay-tmp-ch0gzgdizy/mobile:79a746c  21e40b99eb22
+BUILT     factory-recall-replay-tmp-j8honkenpp/mobile:913a5a1  1014a2903d39
 
 $ factory.py deploy portal
-DEPLOYED  portal  39360b13a498
+DEPLOYED  portal  913b9734404a
 
 $ factory.py status R-001
 service  assessed      source       running image  live check  state
-portal   affected      corrected    39360b13a498   passed      corrected, live
-mobile   affected      corrected    15095a13ed3c   failed      OPEN: fix not running
-partner  unaffected    unchanged    be016d858131   passed      verified unaffected
+portal   affected      corrected    913b9734404a   passed      corrected, live
+mobile   affected      corrected    5c4dcb73f58b   failed      OPEN: fix not running
+partner  unaffected    unchanged    979285584052   passed      verified unaffected
 
 R-001: OPEN, 1 item(s) left
 
 == Stage 4: deploy mobile
 
 $ factory.py deploy mobile
-DEPLOYED  mobile  21e40b99eb22
+DEPLOYED  mobile  1014a2903d39
 
 $ factory.py status R-001
 service  assessed      source       running image  live check  state
-portal   affected      corrected    39360b13a498   passed      corrected, live
-mobile   affected      corrected    21e40b99eb22   passed      corrected, live
-partner  unaffected    unchanged    be016d858131   passed      verified unaffected
+portal   affected      corrected    913b9734404a   passed      corrected, live
+mobile   affected      corrected    1014a2903d39   passed      corrected, live
+partner  unaffected    unchanged    979285584052   passed      verified unaffected
 
 R-001: CLOSED
 

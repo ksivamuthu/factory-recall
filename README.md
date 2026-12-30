@@ -3,7 +3,7 @@
 Companion to "Your Software Factory Needs a Recall Plan". A specification was wrong. Three services were built from it.
 This repository finds which are affected, corrects them, and closes only when the corrected images are running.
 
-Needs Git, Docker with Compose, Python 3.13 and pytest. OpenSpec 2.4.2 is needed only to change specifications.
+Needs Git, Docker with Compose, Python 3.13, pytest, pyyaml and jsonschema. OpenSpec 2.4.2 is needed only to change specifications.
 All people, policies and rules here are made up.
 
 ## Replay it
@@ -24,7 +24,27 @@ Commit and image IDs differ on every machine.
 | `5-boundary.txt` | Added later: the seven-year boundary rule and its tests, against original and corrected source |
 | `6-inconclusive.txt` | Added later: `assess` logic against endpoints that refuse, drop, crash or return junk |
 | `7-ci-simulation.txt` | Added later: the CI script run locally, not on GitHub |
+| `8-ofs-check-rejects.txt` | Added later: `ofs.py check` refusing four broken versions of the factory files |
 | `replay.txt` | One full replay with the current `factory.py` |
+
+## The factory as Open Factory Spec files
+
+`ofs/` defines this factory in the [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec) v0.2.0 format: five workers, seven stages, one human gate and two automations.
+Ordinary work and a recall enter at different stages and leave through the same `verify` and `ship` stages.
+
+    python3 factory/ofs.py check                               validate against the official v0.2.0 schemas and cross-file rules
+    python3 factory/ofs.py start correct portal --recall R-001   check the specification, write runs/run-NNN.json, print the agent's task
+    python3 factory/factory.py deliver portal --run run-002      ship what that run produced; refused if its specification was withdrawn since
+
+`start` writes the note before the agent gets the task, so the note says which specification, worker and skill versions the run was given.
+
+What this does not do:
+
+- `factory/ofs.py` is a small local reader. It does not route between stages, wait at the human gate, run hooks or listen for GitHub events. It prints the task and something else has to give it to an agent.
+- The tree has not been run in Warp Factories or any other Open Factory Spec runtime. `check` covers the schemas and the rules listed in the file, not every rule in the specification.
+- Stage transitions in the specification are written in plain language and followed by an agent. So the checks that matter (withdrawn revision, scope, tests, closure) stay in `factory.py`, where an agent's judgment can't skip them.
+- In `replay.sh`, the two corrections are still the commits that Claude agents made on 28 December 2026. No agent has worked from these run notes yet.
+- The specification has no field for a delivery record or a recall. `x-recall` uses its `x-` extension prefix and means nothing to other tools.
 
 ## Commands
 
@@ -51,7 +71,7 @@ Agent commands to try yourself, from the worktree that `start` prints:
 
 ## Known gaps
 
-- `deliver` records the newest committed specification and skills **at build time**. It does not prove what an agent read. Capture that when the run starts.
+- Without `--run`, `deliver` records the newest committed specification and skills **at build time**. With `--run`, it uses what was pinned when the run started. Neither proves what an agent paid attention to.
 - `--execution-id` and `--runtime` are supplied by the caller and trusted.
 - `start` refuses a second sequential start. It has no lock, so two processes at the same moment could both pass.
 - The canary rule needs a verified branch. It does not wait for a healthy live deployment.

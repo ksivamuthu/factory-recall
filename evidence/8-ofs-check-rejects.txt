@@ -1,0 +1,9 @@
+== a second foreman
+PROBLEM  need exactly one foreman, found ['auditor', 'foreman']
+PROBLEM  the blueprint must be driven by the foreman
+== a stage that does not exist
+PROBLEM  ofs/automations/recall-daily-check/automation.md: no stage provee
+== an unknown field
+PROBLEM  ofs/factory.yaml:  'recall' does not match any of the regexes: '^x-'
+== the old schema version
+PROBLEM  ofs/factory.yaml: schemaVersion '0.2.0' was expected
